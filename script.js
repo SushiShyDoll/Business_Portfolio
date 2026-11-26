@@ -80,7 +80,7 @@ const themeToggle = document.getElementById('themeToggle');
 const sunIcon = document.querySelector('.sun-icon');
 const moonIcon = document.querySelector('.moon-icon');
 
-function setTheme(theme) {
+function setTheme(theme, persist = true) {
     if (theme === 'dark') {
         document.documentElement.setAttribute('data-theme', 'dark');
         if (sunIcon) sunIcon.style.display = 'none';
@@ -90,17 +90,19 @@ function setTheme(theme) {
         if (sunIcon) sunIcon.style.display = 'block';
         if (moonIcon) moonIcon.style.display = 'none';
     }
-    localStorage.setItem('theme', theme);
+    if (persist) {
+        localStorage.setItem('portfolio-theme', theme);
+    }
 }
 
-// Load saved theme (default to dark mode)
-const savedTheme = localStorage.getItem('theme');
-setTheme(savedTheme === 'light' ? 'light' : 'dark');
+// Load saved theme (default to dark mode unless explicitly toggled to light)
+const savedTheme = localStorage.getItem('portfolio-theme');
+setTheme(savedTheme === 'light' ? 'light' : 'dark', false);
 
 if (themeToggle) {
     themeToggle.addEventListener('click', () => {
         const current = document.documentElement.getAttribute('data-theme');
-        setTheme(current === 'dark' ? 'light' : 'dark');
+        setTheme(current === 'dark' ? 'light' : 'dark', true);
     });
 }
 
