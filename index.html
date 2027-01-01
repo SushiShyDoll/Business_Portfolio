@@ -14,7 +14,7 @@
             document.documentElement.removeAttribute('data-theme');
         }
     </script>
-    <link rel="stylesheet" href="style.css?v=11">
+    <link rel="stylesheet" href="style.css?v=12">
 <base target="_blank">
 </head>
 <body>
@@ -545,6 +545,10 @@
                     <div class="project-image project-image--brand">
                         <img src="assets/images/portforyowProject.jpg" alt="PortForYow visual portfolio builder preview">
                         <span class="project-featured-badge">Featured</span>
+                        <span class="project-status-badge">
+                            <span class="status-dot status-dot--mvp" aria-hidden="true"></span>
+                            FINALIZING MVP
+                        </span>
                     </div>
                     <div class="project-info">
                         <div class="project-header-row">
@@ -575,6 +579,10 @@
                     <div class="project-image project-image--brand">
                         <img src="assets/images/simbaiProject.jpg" alt="SimbAI commuter navigation app preview">
                         <span class="project-featured-badge">Featured</span>
+                        <span class="project-status-badge">
+                            <span class="status-dot status-dot--mvp" aria-hidden="true"></span>
+                            FINALIZING MVP
+                        </span>
                     </div>
                     <div class="project-info">
                         <div class="project-header-row">
@@ -902,7 +910,8 @@
 
                 <div class="contact-form-wrapper">
                     <h3 class="contact-form-title">SEND A MESSAGE</h3>
-                    <form class="contact-form" id="contactForm" action="mailto:cuison.kobeluisg10@gmail.com" method="post" enctype="text/plain">
+                    <form class="contact-form" id="contactForm" action="https://formsubmit.co/cuison.kobeluisg10@gmail.com" method="POST">
+                        <input type="text" name="_honey" id="contactHoney" style="display:none" tabindex="-1" autocomplete="off">
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="contactName">Name</label>
@@ -917,9 +926,9 @@
                             <label for="contactMessage">Message</label>
                             <textarea id="contactMessage" name="message" rows="5" placeholder="Your message..." required></textarea>
                         </div>
-                        <button type="submit" class="contact-submit-btn">Send Message</button>
+                        <button type="submit" class="contact-submit-btn" id="contactSubmitBtn">Send Message</button>
                     </form>
-                    <p class="form-feedback" id="formFeedback">Thanks! Your message has been sent.</p>
+                    <p class="form-feedback" id="formFeedback" role="status" aria-live="polite"></p>
                 </div>
             </div>
         </section>

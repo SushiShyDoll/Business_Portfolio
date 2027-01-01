@@ -493,41 +493,81 @@ if (copyEmailBtn) {
     });
 }
 
-// ========== CONTACT FORM ==========
+// ========== CONTACT FORM (DIRECT EMAIL VIA FORMSUBMIT AJAX) ==========
 const contactForm = document.getElementById('contactForm');
 const formFeedback = document.getElementById('formFeedback');
+const contactSubmitBtn = document.getElementById('contactSubmitBtn');
 
 if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
+    let feedbackResetTimer = null;
+
+    const showFormFeedback = (message, isError = false) => {
+        if (!formFeedback) return;
+        formFeedback.textContent = message;
+        formFeedback.classList.toggle('is-error', isError);
+        formFeedback.classList.add('show');
+
+        if (feedbackResetTimer) clearTimeout(feedbackResetTimer);
+        feedbackResetTimer = setTimeout(() => {
+            formFeedback.classList.remove('show');
+        }, 7000);
+    };
+
+    contactForm.addEventListener('submit', async (e) => {
         e.preventDefault();
 
-        const name = document.getElementById('contactName').value;
-        const email = document.getElementById('contactEmail').value;
-        const message = document.getElementById('contactMessage').value;
+        const name = document.getElementById('contactName').value.trim();
+        const email = document.getElementById('contactEmail').value.trim();
+        const message = document.getElementById('contactMessage').value.trim();
+        const honey = document.getElementById('contactHoney')?.value || '';
 
-        // Build mailto link with form data
-        const subject = encodeURIComponent('Message from ' + name);
-        const body = encodeURIComponent('Name: ' + name + '\nEmail: ' + email + '\n\nMessage:\n' + message);
-        const mailtoLink = 'mailto:cuison.kobeluisg10@gmail.com?subject=' + subject + '&body=' + body;
+        if (!name || !email || !message) return;
 
-        // Show feedback
+        if (contactSubmitBtn) {
+            contactSubmitBtn.disabled = true;
+            contactSubmitBtn.textContent = 'Sending...';
+        }
         if (formFeedback) {
-            formFeedback.classList.add('show');
+            formFeedback.classList.remove('show', 'is-error');
         }
 
-        // Open mailto after a short delay
-        setTimeout(() => {
-            window.location.href = mailtoLink;
-        }, 600);
+        try {
+            const response = await fetch('https://formsubmit.co/ajax/cuison.kobeluisg10@gmail.com', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    name,
+                    email,
+                    message,
+                    _subject: 'Portfolio Message from ' + name,
+                    _replyto: email,
+                    _template: 'table',
+                    _captcha: 'false',
+                    _honey: honey
+                })
+            });
 
-        // Reset form
-        contactForm.reset();
+            const data = await response.json().catch(() => ({}));
 
-        // Hide feedback after 5 seconds
-        setTimeout(() => {
-            if (formFeedback) {
-                formFeedback.classList.remove('show');
+            if (response.ok && (data.success === 'true' || data.success === true)) {
+                showFormFeedback('Thanks! Your message has been sent straight to my inbox.');
+                contactForm.reset();
+            } else {
+                const msg = typeof data.message === 'string' && data.message.trim()
+                    ? data.message
+                    : 'Could not send right now. Please email me directly at cuison.kobeluisg10@gmail.com.';
+                showFormFeedback(msg, true);
             }
-        }, 5000);
+        } catch {
+            showFormFeedback('Network error while sending. Please email me directly at cuison.kobeluisg10@gmail.com.', true);
+        } finally {
+            if (contactSubmitBtn) {
+                contactSubmitBtn.disabled = false;
+                contactSubmitBtn.textContent = 'Send Message';
+            }
+        }
     });
 }

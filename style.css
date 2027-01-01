@@ -1063,6 +1063,24 @@ main {
     animation: statusPulse 1.8s ease-out infinite;
 }
 
+.status-dot--mvp {
+    background: #10b981;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    animation: statusPulseMvp 1.8s ease-out infinite;
+}
+
+@keyframes statusPulseMvp {
+    0% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    }
+    70% {
+        box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+    }
+}
+
 @keyframes statusPulse {
     0% {
         box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.7);
@@ -2403,12 +2421,24 @@ a.contact-value:hover {
     box-shadow: 0 12px 26px var(--accent-shadow);
 }
 
+.contact-submit-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
 .form-feedback {
     display: none;
     font-size: 13.5px;
     font-weight: 600;
     color: var(--green);
     margin-top: 12px;
+    line-height: 1.5;
+}
+
+.form-feedback.is-error {
+    color: #ef4444;
 }
 
 .form-feedback.show {
