@@ -132,27 +132,166 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     });
 });
 
-// ========== SECTION ANIMATIONS ==========
-const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -80px 0px'
-};
+// ========== PER-SECTION CHOREOGRAPHED TRANSITIONS & SCROLLSPY ==========
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.style.opacity = '1';
-            entry.target.style.transform = 'translateY(0)';
+if (!prefersReducedMotion) {
+    document.documentElement.classList.add('js-reveal');
+
+    const prepReveal = (el, variant = 'reveal-up', delayMs = 0) => {
+        if (!el) return;
+        el.classList.add('reveal-el', variant);
+        if (delayMs > 0) {
+            el.style.setProperty('--reveal-delay', `${delayMs}ms`);
         }
-    });
-}, observerOptions);
+    };
 
-document.querySelectorAll('section').forEach(section => {
-    section.style.opacity = '0';
-    section.style.transform = 'translateY(20px)';
-    section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-    observer.observe(section);
-});
+    // 1. Hero section — crisp staggered entrance on load
+    const heroGreeting = document.querySelector('.hero-greeting');
+    const heroName = document.querySelector('.hero-name');
+    const heroRole = document.querySelector('.hero-role');
+    const heroCard = document.querySelector('.hero-card');
+    const heroBadge = document.querySelector('.hero-badge');
+    const heroQuote = document.querySelector('.hero-quote');
+    const heroDivider = document.querySelector('.find-me-divider');
+    const heroSocials = document.querySelectorAll('.hero .social-pill');
+
+    prepReveal(heroGreeting, 'reveal-up', 40);
+    prepReveal(heroName, 'reveal-up', 120);
+    prepReveal(heroRole, 'reveal-up', 200);
+    prepReveal(heroCard, 'reveal-scale', 240);
+    prepReveal(heroBadge, 'reveal-up', 340);
+    prepReveal(heroQuote, 'reveal-up', 400);
+    prepReveal(heroDivider, 'reveal-up', 470);
+    heroSocials.forEach((pill, i) => prepReveal(pill, 'reveal-scale', 520 + i * 65));
+
+    // Trigger hero choreography smoothly on next animation frame
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            document.querySelectorAll('.hero .reveal-el').forEach(el => {
+                el.classList.add('is-visible');
+            });
+        });
+    });
+
+    // 2. Section headings — editorial mask/rise
+    document.querySelectorAll('.section-heading h2').forEach(heading => {
+        prepReveal(heading, 'reveal-heading', 0);
+    });
+
+    // 3. About section — split horizontal glide
+    prepReveal(document.querySelector('.about-photo'), 'reveal-left', 80);
+    prepReveal(document.querySelector('.about-quote'), 'reveal-right', 120);
+    document.querySelectorAll('.about-bio p').forEach((p, i) => {
+        prepReveal(p, 'reveal-right', 200 + i * 90);
+    });
+    prepReveal(document.querySelector('.about-toggle-wrap'), 'reveal-up', 280);
+
+    // 4. Skills section — staggered icon card grid
+    document.querySelectorAll('.skill-card').forEach((card, i) => {
+        prepReveal(card, 'reveal-scale', (i % 4) * 55 + Math.floor(i / 4) * 75);
+    });
+
+    // 5. Technologies section — categorized stack panel reveal
+    prepReveal(document.querySelector('.tech-panel'), 'reveal-up', 40);
+    document.querySelectorAll('.tech-group').forEach((group, i) => {
+        prepReveal(group, 'reveal-up', 80 + i * 75);
+    });
+
+    // 6. Projects section — featured + secondary staggered lift
+    document.querySelectorAll('.projects-featured .project-card').forEach((card, i) => {
+        prepReveal(card, 'reveal-up', i * 110);
+    });
+    document.querySelectorAll('.projects-secondary .project-card').forEach((card, i) => {
+        prepReveal(card, 'reveal-up', (i % 3) * 95);
+    });
+
+    // 7. Certifications section — filters + credential cascade
+    prepReveal(document.querySelector('.cert-filters'), 'reveal-up', 60);
+    document.querySelectorAll('.cert-card').forEach((card, i) => {
+        prepReveal(card, 'reveal-scale', (i % 3) * 80);
+    });
+    prepReveal(document.querySelector('.cert-toggle-wrap'), 'reveal-up', 140);
+
+    // 8. Contact section — converging two-column split
+    prepReveal(document.querySelector('.contact-intro'), 'reveal-left', 60);
+    document.querySelectorAll('.contact-item').forEach((item, i) => {
+        prepReveal(item, 'reveal-left', 120 + i * 75);
+    });
+    prepReveal(document.querySelector('.contact-form-wrapper'), 'reveal-right', 140);
+
+    // Observe all non-hero reveal elements + experience timeline & items
+    const revealTargets = [
+        ...document.querySelectorAll('section:not(.hero) .reveal-el'),
+        ...document.querySelectorAll('.experience-timeline'),
+        ...document.querySelectorAll('.experience-item')
+    ];
+
+    const revealObserver = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const target = entry.target;
+                target.classList.add('is-visible');
+                if (target.classList.contains('experience-item')) {
+                    setTimeout(() => target.classList.add('is-settled'), 950);
+                }
+                obs.unobserve(target);
+            }
+        });
+    }, {
+        threshold: 0.08,
+        rootMargin: '0px 0px -48px 0px'
+    });
+
+    revealTargets.forEach(el => revealObserver.observe(el));
+
+    // Restore native snappy hover transitions once entrance animation settles
+    document.querySelectorAll('.reveal-el').forEach(el => {
+        el.addEventListener('transitionend', (e) => {
+            if (e.propertyName === 'opacity' && el.classList.contains('is-visible')) {
+                el.classList.remove(
+                    'reveal-el',
+                    'reveal-up',
+                    'reveal-down',
+                    'reveal-left',
+                    'reveal-right',
+                    'reveal-scale',
+                    'reveal-pop',
+                    'reveal-heading',
+                    'is-visible'
+                );
+                el.style.removeProperty('--reveal-delay');
+            }
+        });
+    });
+}
+
+// Scrollspy — highlight active section in desktop nav
+const navLinks = Array.from(document.querySelectorAll('.desktop-nav a[href^="#"]'));
+const trackedSections = navLinks
+    .map(link => document.querySelector(link.getAttribute('href')))
+    .filter(Boolean);
+
+if (navLinks.length > 0 && trackedSections.length > 0) {
+    const updateActiveNav = () => {
+        const scrollMarker = window.scrollY + 180;
+        let currentId = '';
+
+        trackedSections.forEach(section => {
+            if (section.offsetTop <= scrollMarker) {
+                currentId = section.id;
+            }
+        });
+
+        navLinks.forEach(link => {
+            const matches = currentId && link.getAttribute('href') === `#${currentId}`;
+            link.classList.toggle('is-active', Boolean(matches));
+        });
+    };
+
+    window.addEventListener('scroll', updateActiveNav, { passive: true });
+    updateActiveNav();
+}
 
 // ========== HEADER SHADOW ON SCROLL ==========
 window.addEventListener('scroll', () => {
@@ -200,7 +339,7 @@ if (certCards.length > 0) {
 
     const certToggleLabel = certToggleBtn ? certToggleBtn.querySelector('.cert-toggle-label') : null;
 
-    function updateCertVisibility() {
+    function updateCertVisibility(revealImmediately = false) {
         certCards.forEach(card => {
             const category = card.dataset.category;
             const isFlagship = card.dataset.flagship === 'true';
@@ -211,6 +350,10 @@ if (certCards.length > 0) {
                     : category === activeCertFilter;
 
             card.classList.toggle('is-hidden', !shouldShow);
+            if (revealImmediately && shouldShow && card.classList.contains('reveal-el')) {
+                card.style.removeProperty('--reveal-delay');
+                card.classList.add('is-visible');
+            }
         });
 
         if (certToggleWrap) {
@@ -236,14 +379,14 @@ if (certCards.length > 0) {
                 other.classList.toggle('is-active', isActive);
                 other.setAttribute('aria-selected', String(isActive));
             });
-            updateCertVisibility();
+            updateCertVisibility(true);
         });
     });
 
     if (certToggleBtn) {
         certToggleBtn.addEventListener('click', () => {
             showAllCerts = !showAllCerts;
-            updateCertVisibility();
+            updateCertVisibility(true);
         });
     }
 
