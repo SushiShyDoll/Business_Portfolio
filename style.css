@@ -233,7 +233,7 @@ button {
 
 
 main {
-    padding-bottom: 100px;
+    padding-bottom: 56px;
 }
 
 .hero {
@@ -2660,5 +2660,86 @@ a.contact-value:hover {
 
     .js-reveal .experience-timeline::before {
         transform: translateX(-50%) scaleY(1) !important;
+    }
+}
+
+/* ========== FOOTER ========== */
+.footer {
+    border-top: 1px solid var(--border-hairline);
+    background: var(--bg);
+}
+
+.footer-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    text-align: center;
+}
+
+.footer-copy {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+}
+
+.footer-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 16px 24px;
+}
+
+.footer-socials {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.footer-socials a,
+.footer-top-link {
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.footer-socials a:hover,
+.footer-top-link:hover {
+    color: var(--red);
+}
+
+.footer-top-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-hairline);
+    color: var(--text);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.footer-top-link:hover {
+    border-color: var(--accent-border);
+    background: var(--accent-tint);
+    transform: translateY(-1px);
+}
+
+@media (min-width: 700px) {
+    .footer-inner {
+        flex-direction: row;
+        text-align: left;
     }
 }
