@@ -493,7 +493,7 @@ if (copyEmailBtn) {
     });
 }
 
-// ========== CONTACT FORM (DIRECT EMAIL VIA FORMSUBMIT AJAX) ==========
+// ========== CONTACT FORM (DIRECT EMAIL VIA WEB3FORMS) ==========
 const contactForm = document.getElementById('contactForm');
 const formFeedback = document.getElementById('formFeedback');
 const contactSubmitBtn = document.getElementById('contactSubmitBtn');
@@ -519,7 +519,6 @@ if (contactForm) {
         const name = document.getElementById('contactName').value.trim();
         const email = document.getElementById('contactEmail').value.trim();
         const message = document.getElementById('contactMessage').value.trim();
-        const honey = document.getElementById('contactHoney')?.value || '';
 
         if (!name || !email || !message) return;
 
@@ -532,27 +531,21 @@ if (contactForm) {
         }
 
         try {
-            const response = await fetch('https://formsubmit.co/ajax/cuison.kobeluisg10@gmail.com', {
+            const formData = new FormData(contactForm);
+            formData.set('subject', 'Portfolio Message from ' + name);
+            formData.set('replyto', email);
+
+            const response = await fetch('https://api.web3forms.com/submit', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json',
                     'Accept': 'application/json'
                 },
-                body: JSON.stringify({
-                    name,
-                    email,
-                    message,
-                    _subject: 'Portfolio Message from ' + name,
-                    _replyto: email,
-                    _template: 'table',
-                    _captcha: 'false',
-                    _honey: honey
-                })
+                body: formData
             });
 
             const data = await response.json().catch(() => ({}));
 
-            if (response.ok && (data.success === 'true' || data.success === true)) {
+            if (response.ok && data.success) {
                 showFormFeedback('Thanks! Your message has been sent straight to my inbox.');
                 contactForm.reset();
             } else {
