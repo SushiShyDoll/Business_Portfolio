@@ -564,3 +564,58 @@ if (contactForm) {
         }
     });
 }
+
+// ========== PUBLIC SITE VISIT COUNTER (COOKIELESS VIA ABACUS) ==========
+const visitCounter = document.getElementById('visitCounter');
+const visitCountValue = document.getElementById('visitCountValue');
+const visitCountLabel = document.getElementById('visitCountLabel');
+
+if (visitCounter && visitCountValue && visitCountLabel) {
+    const VISIT_NAMESPACE = 'kobecuison-vercel-app';
+    const VISIT_KEY = 'visits';
+    const SESSION_FLAG = 'portfolio-visit-counted';
+
+    const renderVisitCount = (count) => {
+        const safeCount = Number.isFinite(count) && count >= 0 ? Math.floor(count) : 0;
+        visitCountValue.textContent = safeCount.toLocaleString();
+        visitCountLabel.textContent = safeCount === 1 ? 'visit' : 'visits';
+        visitCounter.hidden = false;
+    };
+
+    const loadVisitCount = async () => {
+        const host = window.location.hostname;
+        const isLocal = host === 'localhost' || host === '127.0.0.1' || window.location.protocol === 'file:';
+        const alreadyCounted = sessionStorage.getItem(SESSION_FLAG) === '1';
+        const action = isLocal || alreadyCounted ? 'get' : 'hit';
+        const baseUrl = `https://abacus.jasoncameron.dev`;
+
+        try {
+            let response = await fetch(`${baseUrl}/${action}/${VISIT_NAMESPACE}/${VISIT_KEY}`);
+
+            // If key hasn't been initialized yet on live site, initialize via /hit
+            if (!response.ok && action === 'get' && !isLocal) {
+                response = await fetch(`${baseUrl}/hit/${VISIT_NAMESPACE}/${VISIT_KEY}`);
+            }
+
+            if (response.ok) {
+                const data = await response.json();
+                if (typeof data.value === 'number') {
+                    if (action === 'hit') {
+                        sessionStorage.setItem(SESSION_FLAG, '1');
+                    }
+                    renderVisitCount(data.value);
+                    return;
+                }
+            }
+
+            // On local preview before first live visit, show 0 cleanly so layout stays verifiable
+            if (isLocal && response.status === 404) {
+                renderVisitCount(0);
+            }
+        } catch {
+            // Gracefully stay hidden if blocked by offline state or strict privacy extension
+        }
+    };
+
+    loadVisitCount();
+}

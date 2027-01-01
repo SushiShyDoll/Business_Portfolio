@@ -14,7 +14,7 @@
             document.documentElement.removeAttribute('data-theme');
         }
     </script>
-    <link rel="stylesheet" href="style.css?v=13">
+    <link rel="stylesheet" href="style.css?v=15">
 <base target="_blank">
 </head>
 <body>
@@ -940,6 +940,8 @@
         <div class="footer-inner">
             <p class="footer-copy">&copy; 2025 Kobe Cuison. All rights reserved.</p>
             <div class="footer-right">
+                <span class="footer-visits" id="visitCounter" aria-live="polite" hidden><span id="visitCountValue">0</span> <span id="visitCountLabel">visits</span></span>
+                <div class="footer-socials" aria-label="Social links">
                 <div class="footer-socials" aria-label="Social links">
                     <a href="https://github.com/SushiShyDoll" target="_blank" rel="noopener noreferrer" aria-label="GitHub">GitHub</a>
                     <a href="https://www.linkedin.com/in/kobecuison/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">LinkedIn</a>
@@ -971,6 +973,10 @@
     </div>
 
     <script src="https://code.iconify.design/iconify-icon/1.0.8/iconify-icon.min.js"></script>
-    <script src="script.js?v=2"></script>
+    <script src="script.js?v=3"></script>
+    <script>
+        window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
